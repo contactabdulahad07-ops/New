@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I'm Sorry ❤️</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --text-color: #4a4e69;
+            --accent-pink: #ff758c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            background: var(--primary-gradient);
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* --- BACKGROUND ELEMENTS --- */
+        .floating-hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* --- TEDDY SECTION --- */
+        .scene {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .teddy-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 20px;
+            margin-bottom: 20px;
+            transition: all 1s ease-in-out;
+        }
+
+        .teddy {
+            width: 140px;
+            height: 160px;
+            position: relative;
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Speech Bubble */
+        .speech-bubble {
+            position: absolute;
+            top: -60px;
+            right: -30px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--accent-pink);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            animation: floatBubble 2s infinite ease-in-out;
+            white-space: nowrap;
+            opacity: 1;
+            transition: opacity 0.5s;
+        }
+
+        .speech-bubble:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 20px;
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: white transparent;
+        }
+
+        /* --- CARD STYLES --- */
+        .apology-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            transform: translateY(50px);
+            opacity: 0;
+            transition: all 1s ease-out;
+            pointer-events: none;
+        }
+
+        .apology-card.active {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        h1 {
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+
+        .card-text {
+            color: var(--text-color);
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .glowing-text {
+            display: block;
+            margin-top: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ff4d6d;
+            text-shadow: 0 0 10px rgba(255, 77, 109, 0.5);
+            animation: heartbeat 1.5s infinite;
+        }
+
+        .btn-forgive {
+            background: white;
+            color: var(--accent-pink);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(255, 117, 140, 0.3);
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-forgive:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 25px rgba(255, 117, 140, 0.4);
+        }
+
+        /* --- POPUP --- */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.5s;
+        }
+
+        .popup-content {
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            transform: scale(0.8);
+            transition: 0.5s;
+        }
+
+        .popup-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .popup-overlay.show .popup-content {
+            transform: scale(1);
+        }
+
+        .forever-text {
+            position: absolute;
+            bottom: -60px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: 1s;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes floatBubble {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes floatingHeart {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .hug-left { transform: translateX(45px) rotate(10deg) !important; }
+        .hug-right { transform: translateX(-45px) rotate(-10deg) !important; }
+
+        /* Mobile Adjustments */
+        @media (max-width: 480px) {
+            .teddy { width: 110px; height: 130px; }
+            .speech-bubble { font-size: 0.75rem; top: -50px; }
+            h1 { font-size: 1.5rem; }
+            .card-text { font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="floating-hearts-container" id="hearts-container"></div>
+
+    <div class="scene">
+        <!-- Teddy Bears -->
+        <div class="teddy-container" id="teddy-box">
+            <!-- White Teddy (Sad) -->
+            <div class="teddy" id="teddy-white">
+                <svg viewBox="0 0 100 100" width="100%" height="100%">
+                    <!-- Ears -->
+                    <circle cx="25" cy="25" r="12" fill="#fff" stroke="#eee" stroke-width="1" />
+                    <circle cx="75" cy="25" r="12" fill="#fff" stroke="#eee" stroke-width="1" />
+                    <!-- Body -->
+                    <circle cx="50" cy="70" r="30" fill="#fff" />
+                    <!-- Head -->
+                    <circle cx="50" cy="45" r="28" fill="#fff" />
+                    <!-- Face -->
+                    <circle cx="40" cy="40" r="3" fill="#333" /> <!-- Left Eye -->
+                    <circle cx="60" cy="40" r="3" fill="#333" /> <!-- Right Eye -->
+                    <path id="mouth-white" d="M 45 55 Q 50 50 55 55" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" /> <!-- Sad mouth -->
+                    <!-- Arms/Legs -->
+                    <circle cx="25" cy="75" r="8" fill="#fff" />
+                    <circle cx="75" cy="75" r="8" fill="#fff" />
+                </svg>
+            </div>
+
+            <!-- Brown Teddy -->
+            <div class="teddy" id="teddy-brown">
+                <div class="speech-bubble" id="speech">I'm Sorry ❤️ Please Forgive Me</div>
+                <svg viewBox="0 0 100 100" width="100%" height="100%">
+                    <!-- Ears -->
+                    <circle cx="25" cy="25" r="12" fill="#8d6e63" />
+                    <circle cx="75" cy="25" r="12" fill="#8d6e63" />
+                    <!-- Body -->
+                    <circle cx="50" cy="70" r="30" fill="#8d6e63" />
+                    <!-- Head -->
+                    <circle cx="50" cy="45" r="28" fill="#8d6e63" />
+                    <!-- Face -->
+                    <circle cx="40" cy="40" r="3" fill="#333" /> 
+                    <circle cx="60" cy="40" r="3" fill="#333" />
+                    <path d="M 45 52 Q 50 57 55 52" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" />
+                    <!-- Flowers (Bouquet) -->
+                    <g transform="translate(60, 60) scale(0.6)">
+                        <circle cx="0" cy="0" r="10" fill="#ff4d6d" />
+                        <circle cx="10" cy="-10" r="8" fill="#ff758c" />
+                        <circle cx="-10" cy="-10" r="8" fill="#ff758c" />
+                        <rect x="-2" y="5" width="4" height="25" fill="#4caf50" rx="2" />
+                    </g>
+                    <!-- Arms/Legs -->
+                    <circle cx="25" cy="75" r="8" fill="#8d6e63" />
+                    <circle cx="75" cy="75" r="8" fill="#8d6e63" />
+                </svg>
+            </div>
+        </div>
+
+        <h1 id="title-sorry" style="opacity: 0; transition: 1s;">I'm Sorry ❤️</h1>
+
+        <!-- Apology Card -->
+        <div class="apology-card" id="card">
+            <p class="card-text">
+                I'm truly sorry...<br>
+                I know I made mistakes.<br>
+                I never wanted to hurt you.<br>
+                You mean everything to me.<br>
+                Your smile is the most beautiful thing in my life.<br>
+                Please forgive me.<br>
+                I promise to become a better person.
+            </p>
+            <span class="glowing-text">I Love You Forever ❤️</span>
+            <button class="btn-forgive" onclick="forgive()">Please Forgive Me ❤️</button>
+        </div>
+
+        <div class="forever-text" id="forever">Forever Together ❤️</div>
+    </div>
+
+    <!-- Popup Success -->
+    <div class="popup-overlay" id="popup">
+        <div class="popup-content">
+            <h2 style="color: var(--accent-pink); margin-bottom: 10px;">Thank You ❤️</h2>
+            <p style="color: #666;">I Promise I Will Never Hurt You Again.</p>
+        </div>
+    </div>
+
+    <script>
+        // Start sequence after page load
+        window.onload = () => {
+            createHearts();
+            
+            setTimeout(() => {
+                document.getElementById('title-sorry').style.opacity = '1';
+                document.getElementById('card').classList.add('active');
+            }, 3000);
+        };
+
+        // Create Background Floating Hearts
+        function createHearts() {
+            const container = document.getElementById('hearts-container');
+            for (let i = 0; i < 20; i++) {
+                addHeart(container);
+            }
+        }
+
+        function addHeart(container) {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.style.position = 'absolute';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.bottom = '-50px';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            heart.style.opacity = '0';
+            heart.style.animation = `floatingHeart ${Math.random() * 3 + 4}s linear infinite`;
+            heart.style.animationDelay = Math.random() * 5 + 's';
+            container.appendChild(heart);
+        }
+
+        // Action when button clicked
+        function forgive() {
+            // 1. Show Popup
+            const popup = document.getElementById('popup');
+            popup.classList.add('show');
+
+            // 2. Hide card and speech
+            document.getElementById('card').classList.remove('active');
+            document.getElementById('speech').style.opacity = '0';
+
+            // 3. Update White Teddy to Smile
+            const mouth = document.getElementById('mouth-white');
+            mouth.setAttribute('d', 'M 45 52 Q 50 57 55 52'); // Smile path
+
+            // 4. Hugging Animation
+            setTimeout(() => {
+                popup.classList.remove('show');
+                document.getElementById('teddy-white').classList.add('hug-left');
+                document.getElementById('teddy-brown').classList.add('hug-right');
+                
+                // Show Forever Text
+                document.getElementById('forever').style.opacity = '1';
+                document.getElementById('forever').style.bottom = '-40px';
+
+                // Explode Hearts
+                explodeHearts();
+            }, 2500);
+        }
+
+        function explodeHearts() {
+            const container = document.body;
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.innerHTML = ['❤️', '✨', '🌸', '💖'][Math.floor(Math.random() * 4)];
+                particle.style.position = 'fixed';
+                particle.style.left = '50%';
+                particle.style.top = '50%';
+                particle.style.zIndex = '1000';
+                particle.style.transition = 'all 1s ease-out';
+                container.appendChild(particle);
+
+                const angle = Math.random() * Math.PI * 2;
+                const dist = Math.random() * 200 + 50;
+                
+                setTimeout(() => {
+                    particle.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px) scale(0)`;
+                    particle.style.opacity = '0';
+                }, 10);
+
+                setTimeout(() => particle.remove(), 1000);
+            }
+        }
+    </script>
+</body>
+</html>
